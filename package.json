@@ -1,0 +1,203 @@
+{
+  "name": "branch-diff-review",
+  "displayName": "Branch Diff Review",
+  "description": "Experiencia de Files Changed do GitHub dentro do VS Code: arvore de arquivos, diff nativo, checklist de revisao, flags e notas locais.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ricardomendes95/branch-diff-review.git"
+  },
+  "homepage": "https://github.com/ricardomendes95/branch-diff-review",
+  "bugs": {
+    "url": "https://github.com/ricardomendes95/branch-diff-review/issues"
+  },
+  "publisher": "ricardo",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "activationEvents": [
+    "onView:branchDiffReview"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "views": {
+      "scm": [
+        {
+          "id": "branchDiffReview",
+          "name": "Changes Review"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "branchDiffReview.selectBase",
+        "title": "Selecionar base (ambiente)",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "branchDiffReview.refresh",
+        "title": "Atualizar",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "branchDiffReview.toggleOnlyTS",
+        "title": "Filtrar: somente TS/TSX",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "branchDiffReview.toggleHideReviewed",
+        "title": "Filtrar: ocultar revisados",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "branchDiffReview.openPr",
+        "title": "Abrir PR no GitHub",
+        "icon": "$(git-pull-request)"
+      },
+      {
+        "command": "branchDiffReview.addNote",
+        "title": "Adicionar nota",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "branchDiffReview.removeNote",
+        "title": "Remover nota",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "branchDiffReview.markReviewed",
+        "title": "Marcar/desmarcar revisado",
+        "icon": "$(check)"
+      },
+      {
+        "command": "branchDiffReview.openDiff",
+        "title": "Abrir diff"
+      },
+      {
+        "command": "branchDiffReview.openDiffSelected",
+        "title": "Abrir diff do arquivo selecionado"
+      },
+      {
+        "command": "branchDiffReview.nextFile",
+        "title": "Proximo arquivo"
+      },
+      {
+        "command": "branchDiffReview.prevFile",
+        "title": "Arquivo anterior"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "branchDiffReview.selectBase",
+          "when": "view == branchDiffReview",
+          "group": "navigation@1"
+        },
+        {
+          "command": "branchDiffReview.refresh",
+          "when": "view == branchDiffReview",
+          "group": "navigation@2"
+        },
+        {
+          "command": "branchDiffReview.toggleOnlyTS",
+          "when": "view == branchDiffReview",
+          "group": "1_filter@1"
+        },
+        {
+          "command": "branchDiffReview.toggleHideReviewed",
+          "when": "view == branchDiffReview",
+          "group": "1_filter@2"
+        },
+        {
+          "command": "branchDiffReview.openPr",
+          "when": "view == branchDiffReview",
+          "group": "9_pr@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "branchDiffReview.addNote",
+          "when": "view == branchDiffReview && viewItem == file",
+          "group": "inline@1"
+        },
+        {
+          "command": "branchDiffReview.markReviewed",
+          "when": "view == branchDiffReview && viewItem == file",
+          "group": "1@1"
+        },
+        {
+          "command": "branchDiffReview.removeNote",
+          "when": "view == branchDiffReview && viewItem == note",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "branchDiffReview.nextFile",
+        "key": "alt+n",
+        "when": "branchDiffReview.hasChanges"
+      },
+      {
+        "command": "branchDiffReview.prevFile",
+        "key": "alt+p",
+        "when": "branchDiffReview.hasChanges"
+      },
+      {
+        "command": "branchDiffReview.markReviewed",
+        "key": "ctrl+shift+r",
+        "when": "focusedView == branchDiffReview"
+      },
+      {
+        "command": "branchDiffReview.openDiffSelected",
+        "key": "ctrl+shift+d",
+        "when": "focusedView == branchDiffReview"
+      }
+    ],
+    "configuration": {
+      "title": "Branch Diff Review",
+      "properties": {
+        "branchDiffReview.defaultBase": {
+          "type": "string",
+          "default": "origin/develop",
+          "description": "Branch base padrao para comparar (ex: origin/develop, origin/stage, origin/main)."
+        },
+        "branchDiffReview.ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "package-lock.json",
+            "yarn.lock",
+            "pnpm-lock.yaml",
+            "**/*.snap",
+            "dist/**",
+            "build/**"
+          ],
+          "description": "Globs de arquivos a ignorar na revisao."
+        },
+        "branchDiffReview.flagPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "console.log",
+            "debugger",
+            "TODO",
+            "FIXME"
+          ],
+          "description": "Padroes sinalizados nas linhas ADICIONADAS de cada arquivo."
+        }
+      }
+    }
+  }
+}
